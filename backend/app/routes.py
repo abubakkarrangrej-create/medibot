@@ -215,30 +215,29 @@ def profile():
     db.session.commit()
     return jsonify({"user": user.to_dict()})
 
-
 @api.route("/specialties", methods=["GET"])
 def list_specialties():
-    rows = (
-        db.session.query(Doctor.specialty)
-        .filter(Doctor.verification_status == "approved")
-        .distinct()
-        .order_by(Doctor.specialty.asc())
-        .all()
-    )
-    cities = (
-        db.session.query(Doctor.city)
-        .filter(Doctor.verification_status == "approved")
-        .distinct()
-        .order_by(Doctor.city.asc())
-        .all()
-    )
-    return jsonify(
-        {
-            "specialties": [r[0] for r in rows],
-            "cities": [c[0] for c in cities],
-        }
-    )
-
+    try:
+        doctor_rows = (
+            db.session.query(Doctor.specialty, Doctor.city)
+            .filter(Doctor.verification_status == "approved")
+            .distinct()
+            .all()
+        )
+        specialties = sorted({
+            (r[0] if isinstance(r, (tuple, list)) else getattr(r, "specialty", r[0]))
+            for r in doctor_rows
+            if (r[0] if isinstance(r, (tuple, list)) else getattr(r, "specialty", r[0]))
+        })
+        cities = sorted({
+            (r[1] if isinstance(r, (tuple, list)) else getattr(r, "city", r[1]))
+            for r in doctor_rows
+            if (r[1] if isinstance(r, (tuple, list)) else getattr(r, "city", r[1]))
+        })
+        return jsonify({"specialties": specialties, "cities": cities})
+    except Exception:
+        db.session.rollback()
+        raise
 
 @api.route("/doctors", methods=["GET"])
 def list_doctors():
