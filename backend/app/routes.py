@@ -649,19 +649,27 @@ def delete_notification(notif_id: int):
 def chat_sessions():
     user = _get_current_user()
     if request.method == "GET":
-        sessions = (
-            ChatSession.query.filter_by(user_id=user.id)
-            .order_by(ChatSession.updated_at.desc(), ChatSession.id.desc())
-            .all()
-        )
-        return jsonify({"sessions": [s.to_dict(include_messages=False) for s in sessions]})
+        try:
+            sessions = (
+                ChatSession.query.filter_by(user_id=user.id)
+                .order_by(ChatSession.updated_at.desc(), ChatSession.id.desc())
+                .all()
+            )
+            return jsonify({"sessions": [s.to_dict(include_messages=False) for s in sessions]})
+        except Exception:
+            db.session.rollback()
+            raise
 
-    data = request.get_json(silent=True) or {}
-    title = (data.get("title") or "New Health Consultation").strip()[:160]
-    session = ChatSession(user_id=user.id, title=title)
-    db.session.add(session)
-    db.session.commit()
-    return jsonify({"session": session.to_dict(include_messages=True)}), 201
+    try:
+        data = request.get_json(silent=True) or {}
+        title = (data.get("title") or "New Health Consultation").strip()[:160]
+        session = ChatSession(user_id=user.id, title=title)
+        db.session.add(session)
+        db.session.commit()
+        return jsonify({"session": session.to_dict(include_messages=True)}), 201
+    except Exception:
+        db.session.rollback()
+        raise
 
 
 @api.route("/chat/sessions/<int:session_id>", methods=["GET"])
