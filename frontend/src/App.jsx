@@ -190,7 +190,7 @@ export default function App() {
       <main className="app-main">
         <header className="top-bar">
           <div>
-            <h2>{activeNav.label}</h2>
+            <h1>{activeNav.label}</h1>
             <p className="top-sub">
               React.js + Python Flask + MySQL Healthcare Information, Triage, Records & Dashboards
             </p>
