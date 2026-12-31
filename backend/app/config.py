@@ -33,7 +33,7 @@ def resolve_database_uri() -> tuple[str, str]:
     user = os.getenv("DB_USER", "medibot")
     password = os.getenv("DB_PASSWORD", "medibot_pass")
     db_name = os.getenv("DB_NAME", "medibot_db")
-    mysql_uri = f"mysql+pymysql://{user}:{password}@{host}:{port}/{db_name}?charset=utf8mb4"
+    mysql_uri = f"mysql+pymysql://{user}:{password}@{host}:{port}/{db_name}?charset=utf8mb4&ssl_verify_cert=false&ssl_verify_identity=false"
 
     if _can_connect_mysql(mysql_uri):
         return mysql_uri, "mysql"
